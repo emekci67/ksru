@@ -71,7 +71,7 @@
 
   <script>
     // Derleme damgası: araclar/web_hazirla.py yerine yazar. Uygulama açıkken yeni sürüm yayımlanırsa "Güncelle" önerilir.
-    window.KSRU_SURUM = '20261213-170908-bc3e3aa9';
+    window.KSRU_SURUM = '20261213-202045-7ec199b6';
 
     (function () {
       var ua = navigator.userAgent;
@@ -249,17 +249,42 @@
         }).catch(function (e) { console.warn('service worker kaydedilemedi', e); });
       }
 
+      // navigator.onLine yalnızca ağ arayüzünü gösterir (zayıf bağlantıda, giriş sayfalı Wi-Fi'de de doğrudur): sunucuya
+      // gerçekten ulaşılıp ulaşılamadığı surum.txt'yi (servis çalışanı karışmaz) kısa süre sınırıyla okuyarak sınanır.
+      function agVar() {
+        return new Promise(function (coz) {
+          var k = window.AbortController ? new AbortController() : null;
+          var z = setTimeout(function () { if (k) k.abort(); coz(false); }, 8000);
+          fetch('surum.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin', signal: k ? k.signal : undefined })
+            .then(function (y) { return y.ok && y.type === 'basic' && !y.redirected ? y.text() : ''; })
+            .then(function (t) { clearTimeout(z); coz(/^[0-9A-Za-z_-]{1,63}$/.test((t || '').trim())); })
+            .catch(function () { clearTimeout(z); coz(false); });
+        });
+      }
+      var sinaniyor = false;
       window.ksruGuncelle = function () {
         if (!(zorla && navigator.onLine)) return yenile();
-        // Yeni sürüm üst üste kurulamadı: önbellek ve servis çalışanı bırakılır, sayfa doğrudan ağdan açılır.
-        var isler = [];
-        try {
-          if (kayit) isler.push(kayit.unregister());
-          if (window.caches) isler.push(caches.keys().then(function (adlar) {
-            return Promise.all(adlar.filter(function (ad) { return ad.indexOf('ksru') === 0; }).map(function (ad) { return caches.delete(ad); }));
-          }));
-        } catch (e) {}
-        Promise.all(isler).catch(function () {}).then(function () { location.replace(location.pathname + '?g=' + Date.now()); });
+        if (sinaniyor) return;
+        sinaniyor = true;
+        agVar().then(function (var_) {
+          sinaniyor = false;
+          if (!var_) {
+            // Bağlantı yok: hiçbir şey silinmez, çalışan sürüm açık kalır.
+            var b = document.getElementById('guncelle');
+            b.querySelector('span').innerHTML = '<b>İnternete ulaşılamadı.</b> Bağlanınca yeniden deneyin; uygulama bu sürümle çalışmayı sürdürür.';
+            b.style.display = 'flex';
+            return;
+          }
+          // Yeni sürüm üst üste kurulamadı: önbellek ve servis çalışanı bırakılır, sayfa doğrudan ağdan açılır.
+          var isler = [];
+          try {
+            if (kayit) isler.push(kayit.unregister());
+            if (window.caches) isler.push(caches.keys().then(function (adlar) {
+              return Promise.all(adlar.filter(function (ad) { return ad.indexOf('ksru') === 0; }).map(function (ad) { return caches.delete(ad); }));
+            }));
+          } catch (e) {}
+          Promise.all(isler).catch(function () {}).then(function () { location.replace(location.pathname + '?g=' + Date.now()); });
+        });
       };
 
       if (SW) {
