@@ -71,7 +71,7 @@
 
   <script>
     // Derleme damgası: araclar/web_hazirla.py yerine yazar. Uygulama açıkken yeni sürüm yayımlanırsa "Güncelle" önerilir.
-    window.KSRU_SURUM = '20261213-212653-ab9976fc';
+    window.KSRU_SURUM = '20261213-215616-944cbb36';
 
     (function () {
       var ua = navigator.userAgent;
@@ -264,6 +264,11 @@
       var sinaniyor = false;
       window.ksruGuncelle = function () {
         if (!(zorla && navigator.onLine)) return yenile();
+        zorlaYenile();
+      };
+      // Açılış hata ekranındaki "Uygulamayı onar" (lib/web_ortam_web.dart): içerik yüklenemediyse aynı zorla yenileme.
+      window.ksruOnar = function () { zorlaYenile(); };
+      function zorlaYenile() {
         if (sinaniyor) return;
         sinaniyor = true;
         agVar().then(function (var_) {
@@ -279,13 +284,14 @@
           var isler = [];
           try {
             if (kayit) isler.push(kayit.unregister());
+            else if (SW && SW.getRegistration) isler.push(SW.getRegistration().then(function (k) { if (k) return k.unregister(); }));
             if (window.caches) isler.push(caches.keys().then(function (adlar) {
               return Promise.all(adlar.filter(function (ad) { return ad.indexOf('ksru') === 0; }).map(function (ad) { return caches.delete(ad); }));
             }));
           } catch (e) {}
           Promise.all(isler).catch(function () {}).then(function () { location.replace(location.pathname + '?g=' + Date.now()); });
         });
-      };
+      }
 
       if (SW) {
         SW.addEventListener('controllerchange', function () {
