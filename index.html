@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- flutter build --base-href /ksru/ bu değeri değiştirir. -->
+  <base href="/ksru/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="KSRU Sınavı: konu anlatımı, hızlı tekrar, soru bankası, deneme sınavları.">
+  <!-- İçerik koruması: site arama motorlarına ve arşivlere kapalıdır; dışarıya adres (referrer) sızdırmaz. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- viewport-fit=cover: uygulama çentik/ana ekran çubuğu altına da yayılır; SafeArea içeriği onlardan uzak tutar. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- iOS: ana ekrandan tam ekran web uygulaması olarak açılır. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KSRU Sınavı">
+  <!-- Ana ekran simgesi: adresler mutlak (/ksru/...), çünkü iOS bazı sürümlerde <base> etiketini simge için dikkate almaz. -->
+  <link rel="apple-touch-icon" href="/ksru/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="/ksru/icons/apple-touch-icon-120.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/ksru/icons/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="/ksru/icons/apple-touch-icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/ksru/icons/apple-touch-icon-180.png">
+  <meta name="theme-color" content="#0E1322">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="manifest" href="manifest.json">
+  <title>KSRU Sınavı</title>
+
+  <style>
+    html, body { background: #0E1322; margin: 0; }
+    .ksru-yazi { font: 15px/1.45 -apple-system, system-ui, "Segoe UI", sans-serif; }
+    #acilis { position: fixed; inset: 0; z-index: 99990; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              gap: 14px; color: #E8EAF6; text-align: center; padding: 24px; box-sizing: border-box; background: #0E1322; }
+    #acilis img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+    #acilis .ad { font-size: 22px; font-weight: 800; letter-spacing: .3px; }
+    #acilis .cubuk { width: 160px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+    #acilis .cubuk i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #8C9EFF; animation: kay 1.2s ease-in-out infinite; }
+    @keyframes kay { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    #acilis-durum { max-width: 320px; opacity: .85; }
+    .ksru-dugme { border: 0; border-radius: 14px; padding: 12px 18px; font: 600 16px -apple-system, system-ui, sans-serif; cursor: pointer; }
+    #acilis-yenile { display: none; background: #8C9EFF; color: #0E1322; }
+
+    #ios-kur { display: none; position: fixed; inset: 0; z-index: 100000; overflow-y: auto; background: #0E1322; color: #1f1d2b; box-sizing: border-box;
+               padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)); }
+    #ios-kur .kart { max-width: 460px; margin: 0 auto; background: #fff; border-radius: 22px; padding: 20px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+    #ios-kur h1 { font-size: 21px; margin: 6px 0 4px; text-align: center; }
+    #ios-kur .ust { text-align: center; }
+    #ios-kur .ust img { width: 72px; height: 72px; border-radius: 17px; }
+    #ios-kur ol { padding-left: 22px; margin: 12px 0; }
+    #ios-kur li { margin: 8px 0; }
+    #ios-kur .tus { display: inline-block; padding: 1px 8px; border-radius: 8px; background: #EEF0FB; border: 1px solid #D5D9F2; font-weight: 700; white-space: nowrap; }
+    #ios-kur svg { width: 17px; height: 17px; vertical-align: -3px; }
+    #ios-kur .uyari { background: #FFF6D6; border-radius: 14px; padding: 10px 12px; margin: 12px 0; }
+    #ios-kur .ikincil { background: none; color: #5560A8; font-weight: 600; width: 100%; margin-top: 4px; }
+    #ios-kur .birincil { background: #3D4BB8; color: #fff; width: 100%; margin-top: 8px; }
+    #ios-kur .ok { text-align: center; font-size: 30px; color: #8C9EFF; margin-top: 10px; animation: zipla 1.4s ease-in-out infinite; }
+    @keyframes zipla { 50% { transform: translateY(6px); } }
+
+    #guncelle { display: none; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 100001;
+                max-width: 460px; margin: 0 auto; background: #fff; color: #1f1d2b; border-radius: 18px; padding: 12px 14px;
+                box-shadow: 0 8px 30px rgba(0,0,0,.35); align-items: center; gap: 10px; }
+    #guncelle span { flex: 1; }
+    #guncelle .ksru-dugme { padding: 9px 14px; font-size: 15px; }
+  </style>
+
+  <script>
+    // Derleme damgası: araclar/web_hazirla.py yerine yazar. Uygulama açıkken yeni sürüm yayımlanırsa "Güncelle" önerilir.
+    window.KSRU_SURUM = '20261213-165522-d7a82095';
+
+    (function () {
+      var ua = navigator.userAgent;
+      var ios = /iPhone|iPad|iPod/.test(ua) || (ua.indexOf('Macintosh') >= 0 && navigator.maxTouchPoints > 1);
+      var kurulu = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches ||
+                   window.matchMedia('(display-mode: fullscreen)').matches;
+      var devam = false;
+      try { devam = sessionStorage.getItem('ksru_tarayicida') === '1'; } catch (e) {}
+      // Dart tarafı (lib/web_ortam_web.dart) okur: Safari sekmesinde etkinleştirme ana ekrandaki uygulamaya geçmez.
+      window.ksruIosTarayici = ios && !kurulu;
+      window.ksruIosKurulu = ios && kurulu;
+      window.ksruKurulumGoster = ios && !kurulu && !devam;
+      // iPhone/iPad Safari sekmesinde uygulama, kullanıcı "Tarayıcıda devam et" demeden yüklenmez (10 MB'lık gereksiz indirme
+      // ve ana ekrana geçmeyecek bir etkinleştirme önlenir). flutter_bootstrap.js bu sözü bekler.
+      window.ksruBaslat = new Promise(function (coz) {
+        window.ksruBaslatCoz = coz;
+        if (!window.ksruKurulumGoster) coz();
+      });
+
+      // Servis çalışanına (sw.js) sürümünü sorar; yanıt gelmezse (eski düzen çalışan) boş döner.
+      window.ksruSurumSor = function (isci) {
+        return new Promise(function (coz) {
+          var z = setTimeout(function () { coz(''); }, 3000);
+          try {
+            var k = new MessageChannel();
+            k.port1.onmessage = function (e) { clearTimeout(z); coz(String(e.data || '')); };
+            isci.postMessage('surum', [k.port2]);
+          } catch (e) { clearTimeout(z); coz(''); }
+        });
+      };
+      // Sayfa, hangi sürümle açıldığını servis çalışanına bildirir (ilk iş: dosyalar istenmeden önce). Sonradan daha yeni
+      // bir sürüm devreye girse de bu sayfa kendi sürümünün dosyalarını almayı sürdürür; başka sürümün dosyası karışmaz.
+      window.ksruSurumBildir = function () {
+        try {
+          var SW = navigator.serviceWorker;
+          if (SW && SW.controller && window.KSRU_SURUM.indexOf('__') !== 0) SW.controller.postMessage({ tur: 'sayfa', surum: window.KSRU_SURUM });
+        } catch (e) {}
+      };
+      window.ksruSurumBildir();
+    })();
+  </script>
+</head>
+<body>
+  <div id="acilis" class="ksru-yazi">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="ad">KSRU Sınavı</div>
+    <div class="cubuk"><i></i></div>
+    <div id="acilis-durum">Yükleniyor…</div>
+    <button id="acilis-yenile" class="ksru-dugme" onclick="location.reload()">Yeniden dene</button>
+  </div>
+
+  <!-- iPhone/iPad'de ana ekrana eklenmemişken kurulum ekranı (adımlar tarayıcıya ve iOS sürümüne göre yazılır). -->
+  <div id="ios-kur" class="ksru-yazi" role="dialog" aria-labelledby="ios-kur-baslik">
+    <div class="kart">
+      <div class="ust"><img src="icons/Icon-192.png" alt=""></div>
+      <h1 id="ios-kur-baslik">KSRU Sınavı'nı iPhone'a kurun</h1>
+      <div id="ios-kur-adimlar"></div>
+      <div class="uyari">
+        <b>Önemli:</b> Etkinleştirme kodunu <b>ana ekrandaki KSRU Sınavı simgesinden</b> açtığınız uygulamada isteyin.
+        Bu tarayıcı sekmesinde istenen kod ana ekrandaki uygulamada çalışmaz.
+      </div>
+      <button class="ksru-dugme birincil" onclick="ksruAdresKopyala(this)">Bağlantıyı kopyala</button>
+      <button class="ksru-dugme ikincil" onclick="ksruTarayicidaDevam()">Kurmadan tarayıcıda devam et (önerilmez)</button>
+    </div>
+    <div class="ok" id="ios-kur-ok">↓</div>
+  </div>
+
+  <div id="guncelle" class="ksru-yazi" role="status">
+    <span><b>Yeni sürüm hazır.</b> Deneme çözüyorsanız bitirince güncelleyin.</span>
+    <button class="ksru-dugme" style="background:#EEF0FB;color:#3D4BB8" onclick="document.getElementById('guncelle').style.display='none'">Sonra</button>
+    <button class="ksru-dugme" style="background:#3D4BB8;color:#fff" onclick="ksruGuncelle()">Güncelle</button>
+  </div>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent;
+      var PAYLAS = '<svg viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+      var EKLE = '<span class="tus">Ana Ekrana Ekle</span>';
+
+      window.ksruTarayicidaDevam = function () {
+        try { sessionStorage.setItem('ksru_tarayicida', '1'); } catch (e) {}
+        document.getElementById('ios-kur').style.display = 'none';
+        if (window.ksruBaslatCoz) window.ksruBaslatCoz();
+      };
+      window.ksruAdresKopyala = function (d) {
+        var adres = location.origin + '/ksru/';
+        var bitti = function () { d.textContent = 'Kopyalandı — Safari\'ye yapıştırın'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(adres).then(bitti, function () { prompt('Bağlantı:', adres); });
+        else prompt('Bağlantı:', adres);
+      };
+
+      if (!window.ksruKurulumGoster) return;
+      var ipad = /iPad/.test(ua) || (ua.indexOf('Macintosh') >= 0 && navigator.maxTouchPoints > 1);
+      var uygulamaIci = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|musical_ly|BytedanceWebview|TikTok|Twitter|LinkedInApp|Pinterest|GSA\//.test(ua);
+      var digerTarayici = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo/.test(ua);
+      var m = ua.match(/Version\/(\d+)/);
+      var safariSurum = m ? parseInt(m[1], 10) : 0;
+      var adimlar;
+      if (uygulamaIci) {
+        adimlar = '<p>Bu sayfa bir uygulamanın içinde açıldı; buradan ana ekrana eklenemez.</p><ol>' +
+          '<li>Sağ üst/alt köşedeki <span class="tus">•••</span> menüsünden <b>Safari\'de Aç</b> (Tarayıcıda Aç) seçeneğine dokunun.</li>' +
+          '<li>Seçenek yoksa aşağıdaki <b>Bağlantıyı kopyala</b> düğmesine dokunup bağlantıyı <b>Safari</b>\'nin adres çubuğuna yapıştırın.</li>' +
+          '<li>Sayfa Safari\'de açılınca bu ekrandaki adımları izleyin.</li></ol>';
+      } else if (digerTarayici) {
+        adimlar = '<ol>' +
+          '<li>Adres çubuğundaki <span class="tus">' + PAYLAS + ' Paylaş</span> düğmesine dokunun (Chrome\'da sağ üstte).</li>' +
+          '<li>Listeden ' + EKLE + ' seçeneğine, sonra <span class="tus">Ekle</span>\'ye dokunun.</li>' +
+          '<li>Seçenek çıkmazsa <b>Bağlantıyı kopyala</b> ile adresi <b>Safari</b>\'de açın (en sorunsuz yol Safari\'dir).</li>' +
+          '<li>Ana ekranda beliren <b>KSRU Sınavı</b> simgesinden uygulamayı açın.</li></ol>';
+      } else if (safariSurum >= 26) {
+        adimlar = '<ol>' +
+          '<li>Adres çubuğunun yanındaki <span class="tus">•••</span> (üç nokta) düğmesine, sonra <span class="tus">' + PAYLAS + ' Paylaş</span>\'a dokunun.</li>' +
+          '<li>Listeyi kaydırıp ' + EKLE + '\'ye dokunun (gerekirse <b>Daha Fazla Göster</b>).</li>' +
+          '<li><b>Web Uygulaması Olarak Aç</b> seçeneği <b>açık</b> kalsın; <span class="tus">Ekle</span>\'ye dokunun.</li>' +
+          '<li>Ana ekranda beliren <b>KSRU Sınavı</b> simgesinden uygulamayı açın.</li></ol>';
+      } else {
+        adimlar = '<ol>' +
+          '<li>' + (ipad ? 'Sağ üstteki' : 'Alttaki') + ' <span class="tus">' + PAYLAS + ' Paylaş</span> düğmesine (kare ve yukarı ok) dokunun.</li>' +
+          '<li>Listeyi kaydırıp ' + EKLE + '\'ye, sonra sağ üstteki <span class="tus">Ekle</span>\'ye dokunun.</li>' +
+          '<li>Ana ekranda beliren <b>KSRU Sınavı</b> simgesinden uygulamayı açın.</li></ol>';
+      }
+      document.getElementById('ios-kur-adimlar').innerHTML = adimlar;
+      // Ok yalnızca Paylaş düğmesi altta olan eski iPhone Safari'sinde anlamlı.
+      if (uygulamaIci || digerTarayici || ipad || safariSurum >= 26) document.getElementById('ios-kur-ok').style.display = 'none';
+      document.getElementById('ios-kur').style.display = 'block';
+    })();
+
+    // Kalıcı depolama: tarayıcı yer açarken etkinleştirme ve ilerleme kaydının silinmesini önlemeye çalışır.
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persisted().then(function (p) { if (!p) return navigator.storage.persist(); }).catch(function () {});
+      }
+    } catch (e) {}
+    // Çevrimdışı çalışma ve güncelleme (sw.js): her sürüm kendi önbelleğinden açılır. Yeni sürüm arka planda TÜMÜYLE inip
+    // doğrulanınca devreye girer; bu sayfa eski sürümüyle çalışmayı sürdürür ve "Yeni sürüm hazır" gösterilir. "Güncelle"
+    // sayfayı yeniler: yeni sürüm açılır. Yarım inmiş sürüm hiçbir zaman gösterilmez.
+    (function () {
+      var surum = window.KSRU_SURUM;
+      var damgali = !!surum && surum.indexOf('__') !== 0;
+      var SW = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+      var kayit = null, yenilendi = false, kurulamadi = 0, zorla = false;
+
+      function yenile() { if (!yenilendi) { yenilendi = true; location.reload(); } }
+      function bildir() {
+        // Uygulama daha açılmadıysa (açılış ekranı duruyorsa) sorulmadan yenilenir; art arda yenilemeye girilmez.
+        if (document.getElementById('acilis') && !window.ksruKurulumGoster) {
+          var son = 0;
+          try { son = +sessionStorage.getItem('ksru_gecis') || 0; } catch (e) {}
+          if (Date.now() - son > 60000) {
+            try { sessionStorage.setItem('ksru_gecis', String(Date.now())); } catch (e) {}
+            return yenile();
+          }
+        }
+        document.getElementById('guncelle').style.display = 'flex';
+      }
+      // Sayfayı denetleyen çalışan daha yeni bir sürümdeyse o sürüm hazır demektir: yenileyince açılır.
+      function karsilastir() {
+        if (!damgali || !SW || !SW.controller) return;
+        window.ksruSurumSor(SW.controller).then(function (v) { if (v && v !== surum) bildir(); });
+      }
+      function izle(isci) {
+        if (!isci) return;
+        var kuruldu = false;
+        isci.addEventListener('statechange', function () {
+          if (isci.state === 'installed') kuruldu = true;
+          else if (isci.state === 'redundant' && !kuruldu) kurulamadi++;
+        });
+      }
+      function kaydet() {
+        SW.register('sw.js').then(function (k) {
+          kayit = k;
+          izle(k.installing);
+          k.addEventListener('updatefound', function () { izle(k.installing); });
+          karsilastir();
+        }).catch(function (e) { console.warn('service worker kaydedilemedi', e); });
+      }
+
+      window.ksruGuncelle = function () {
+        if (!(zorla && navigator.onLine)) return yenile();
+        // Yeni sürüm üst üste kurulamadı: önbellek ve servis çalışanı bırakılır, sayfa doğrudan ağdan açılır.
+        var isler = [];
+        try {
+          if (kayit) isler.push(kayit.unregister());
+          if (window.caches) isler.push(caches.keys().then(function (adlar) {
+            return Promise.all(adlar.filter(function (ad) { return ad.indexOf('ksru') === 0; }).map(function (ad) { return caches.delete(ad); }));
+          }));
+        } catch (e) {}
+        Promise.all(isler).catch(function () {}).then(function () { location.replace(location.pathname + '?g=' + Date.now()); });
+      };
+
+      if (SW) {
+        SW.addEventListener('controllerchange', function () {
+          window.ksruSurumBildir();
+          karsilastir();
+        });
+        window.addEventListener('load', kaydet);
+      }
+
+      // Yeni sürüm denetimi: uygulama öne geldiğinde ve yarım saatte bir surum.txt okunur.
+      if (!damgali) return;
+      function denetle() {
+        if (!navigator.onLine) return;
+        // İlk kurulum yarıda kaldıysa (bağlantı koptu) yeniden başlatılır; inen dosyalar yeniden indirilmez.
+        if (SW && !SW.controller && kayit && !kayit.active && !kayit.installing && !kayit.waiting) kaydet();
+        fetch('surum.txt?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (y) { return y.ok ? y.text() : ''; })
+          .then(function (t) {
+            t = (t || '').trim();
+            if (!t || t.length >= 64) return;
+            if (t !== surum) {
+              // Sayfayı denetleyen servis çalışanı yoksa yenileme doğrudan ağdan gelir.
+              if (!SW || !kayit || !SW.controller) return bildir();
+              // Yeni sürüm indirilmeye başlanır; kurulup devreye girince (controllerchange) bildirim gösterilir.
+              kayit.update().catch(function () {});
+              if (kurulamadi >= 3) { zorla = true; bildir(); }
+            }
+            karsilastir();
+          })
+          .catch(function () {});
+      }
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') denetle(); });
+      setTimeout(denetle, 20000);
+      setInterval(denetle, 30 * 60 * 1000);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
