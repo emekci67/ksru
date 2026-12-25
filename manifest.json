@@ -8,7 +8,6 @@
     "background_color": "#0E1322",
     "theme_color": "#0E1322",
     "description": "KSRU Sınavı: konu anlatımı, hızlı tekrar, soru bankası, deneme sınavları",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {
